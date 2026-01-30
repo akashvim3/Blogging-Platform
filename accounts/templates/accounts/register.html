@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Advanced Blog{% endblock %}
+
+{% block navbar_class %}navbar-transparent{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center min-vh-100 py-5 position-relative overflow-hidden"
+    style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+
+    <!-- Animated Shapes -->
+    <div class="shape-container">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="container mt-5 position-relative" style="z-index: 2;">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-lg"
+                    style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 1rem;">
+
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width: 60px; height: 60px;">
+                                <i class="fas fa-user-plus fa-2x text-success shadow-sm"></i>
+                            </div>
+                            <h2 class="fw-bold mb-1">Create Account</h2>
+                            <p class="text-muted">Join our community of writers and readers</p>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            {% load crispy_forms_tags %}
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.first_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.last_name|as_crispy_field }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.username|as_crispy_field }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.email|as_crispy_field }}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.password1|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ form.password2|as_crispy_field }}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form.newsletter_subscribe|as_crispy_field }}
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm mb-4">
+                                Join Now
+                            </button>
+
+                            <div class="position-relative mb-4 text-center">
+                                <hr class="text-muted opacity-25">
+                                <span
+                                    class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-muted small">Or
+                                    sign up with</span>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-center mb-4">
+                                <button type="button" class="btn btn-outline-secondary flex-grow-1"><i
+                                        class="fab fa-google text-danger"></i></button>
+                                <button type="button" class="btn btn-outline-secondary flex-grow-1"><i
+                                        class="fab fa-github"></i></button>
+                                <button type="button" class="btn btn-outline-secondary flex-grow-1"><i
+                                        class="fab fa-facebook text-primary"></i></button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <span class="text-muted small">Already part of our community?</span>
+                            <a href="{% url 'accounts:login' %}"
+                                class="text-success fw-bold small text-decoration-none ms-1">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

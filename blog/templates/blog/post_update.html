@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit "{{ post.title }}" - Advanced Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-6">Edit Post</h1>
+                    <p class="text-muted mb-0">Last updated: {{ post.updated_at|date:"F d, Y a\t g:i A" }}</p>
+                </div>
+                <div>
+                    {% if post.status == 'published' %}
+                    <a href="{{ post.get_absolute_url }}" class="btn btn-outline-info me-2" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> View Live
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="postUpdateForm">
+                        {% csrf_token %}
+                        {% load crispy_forms_tags %}
+
+                        <div class="mb-4">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.category|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.status|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.excerpt|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            {% if post.featured_image %}
+                            <div class="mb-2">
+                                <img src="{{ post.featured_image.url }}" alt="Current featured image"
+                                    class="img-thumbnail" style="max-width: 200px;">
+                                <small class="d-block text-muted">Current image</small>
+                            </div>
+                            {% endif %}
+                            {{ form.featured_image|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.content|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.tags|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.featured|as_crispy_field }}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'blog:post_delete' post.slug %}" class="btn btn-outline-danger">
+                                <i class="fas fa-trash"></i> Delete Post
+                            </a>
+                            <div>
+                                <button type="submit" name="action" value="save_draft"
+                                    class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="submit" name="action" value="publish" class="btn btn-success">
+                                    <i class="fas fa-paper-plane"></i> Update & Publish
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Post Statistics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Post Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary">{{ post.views }}</h4>
+                            <small class="text-muted">Total Views</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success">{{ post.comments.count }}</h4>
+                            <small class="text-muted">Comments</small>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">
+                                Created: {{ post.created_at|date:"M d, Y" }}<br>
+                                Updated: {{ post.updated_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revision History -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Revision History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Post Created</h6>
+                                <small class="text-muted">{{ post.created_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        {% if post.updated_at != post.created_at %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">Last Modified</h6>
+                                <small class="text-muted">{{ post.updated_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if post.status == 'published' %}
+                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="toggleStatus('draft')">
+                            <i class="fas fa-eye-slash"></i> Unpublish
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-outline-success btn-sm"
+                            onclick="toggleStatus('published')">
+                            <i class="fas fa-eye"></i> Publish Now
+                        </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="duplicatePost()">
+                            <i class="fas fa-copy"></i> Duplicate Post
+                        </button>
+                        <a href="{% url 'blog:post_create' %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-plus"></i> New Post
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -37px;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 2px #dee2e6;
+    }
+
+    .timeline-content {
+        padding-left: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleStatus(newStatus) {
+        $('#id_status').val(newStatus);
+        $('#postUpdateForm').submit();
+    }
+
+    function duplicatePost() {
+        if (confirm('This will create a copy of this post as a draft. Continue?')) {
+            // Implement duplication logic via AJAX
+            window.location.href = "{% url 'blog:post_create' %}?duplicate={{ post.id }}";
+        }
+    }
+
+    // Auto-save functionality
+    $(document).ready(function () {
+        let autoSaveTimer;
+        let hasChanges = false;
+
+        $('#postUpdateForm input, #postUpdateForm textarea, #postUpdateForm select').on('input change', function () {
+            hasChanges = true;
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(autoSave, 10000); // Auto-save after 10 seconds
+        });
+
+        function autoSave() {
+            if (hasChanges) {
+                const formData = new FormData($('#postUpdateForm')[0]);
+                formData.append('auto_save', 'true');
+
+                $.ajax({
+                    url: '',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (data) {
+                        hasChanges = false;
+                        showToast('Changes auto-saved', 'success');
+                    }
+                });
+            }
+        }
+
+        // Warn before leaving if there are unsaved changes
+        window.addEventListener('beforeunload', function (e) {
+            if (hasChanges) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Remove warning when form is submitted
+        $('#postUpdateForm').on('submit', function () {
+            hasChanges = false;
+        });
+    });
+
+    function showToast(message, type) {
+        // Simple toast notification
+        const toast = $(`
+        <div class="toast align-items-center text-white bg-${type} border-0 position-fixed" style="top: 20px; right: 20px; z-index: 9999;">
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `);
+
+        $('body').append(toast);
+        const bsToast = new bootstrap.Toast(toast[0]);
+        bsToast.show();
+
+        setTimeout(() => toast.remove(), 5000);
+    }
+</script>
+{% endblock %}

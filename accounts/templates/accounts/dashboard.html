@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard - Advanced Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 mb-1">Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+                    <p class="text-muted mb-0">Here's what's happening with your blog</p>
+                </div>
+                <a href="{% url 'blog:post_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Post
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h2 class="fw-bold">{{ stats.total_posts }}</h2>
+                            <p class="mb-0">Total Posts</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-primary border-0">
+                    <small class="opacity-75">All time</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h2 class="fw-bold">{{ stats.published_posts }}</h2>
+                            <p class="mb-0">Published</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-eye fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-success border-0">
+                    <small class="opacity-75">Live posts</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h2 class="fw-bold">{{ stats.total_views|default:0 }}</h2>
+                            <p class="mb-0">Total Views</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-info border-0">
+                    <small class="opacity-75">All posts</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h2 class="fw-bold">{{ stats.total_comments|default:0 }}</h2>
+                            <p class="mb-0">Comments</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-comments fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-warning border-0">
+                    <small class="opacity-75">Engagement</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Posts -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Posts</h5>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_posts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Views</th>
+                                    <th>Comments</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for post in recent_posts %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if post.featured_image %}
+                                            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="rounded me-2" width="40" height="40" style="object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-secondary rounded me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="fas fa-image text-white"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ post.title|truncatechars:40 }}</h6>
+                                                <small class="text-muted">{{ post.category.name }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if post.status == 'published' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ post.status|capfirst }}
+                                        </span>
+                                    </td>
+                                    <td>{{ post.views }}</td>
+                                    <td>{{ post.comments.count }}</td>
+                                    <td>{{ post.created_at|naturaltime }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            {% if post.status == 'published' %}
+                                            <a href="{{ post.get_absolute_url }}" class="btn btn-outline-info" target="_blank">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{% url 'blog:post_update' post.slug %}" class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-blog fa-3x text-muted mb-3"></i>
+                        <h5>No posts yet</h5>
+                        <p class="text-muted mb-3">Start sharing your thoughts with the world!</p>
+                        <a href="{% url 'blog:post_create' %}" class="btn btn-primary">Write Your First Post</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Tips -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'blog:post_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create New Post
+                        </a>
+                        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-user-edit"></i> Edit Profile
+                        </a>
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-key"></i> Change Password
+                        </a>
+                        <a href="{% url 'blog:home' %}" class="btn btn-outline-info">
+                            <i class="fas fa-home"></i> View Homepage
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Tips -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb text-warning"></i> Tips for Better Reach</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Post consistently to build audience</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Use engaging featured images</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Write compelling excerpts</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Interact with comments</small>
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Share on social media</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Account Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Account Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <strong>Member since:</strong><br>
+                        <small class="text-muted">{{ user.date_joined|date:"F Y" }}</small>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Email:</strong><br>
+                        <small class="text-muted">{{ user.email }}</small>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Newsletter:</strong><br>
+                        <small class="text-muted">
+                            {% if user.profile.newsletter_subscribed %}
+                            <i class="fas fa-check text-success"></i> Subscribed
+                            {% else %}
+                            <i class="fas fa-times text-danger"></i> Not subscribed
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .display-6 {
+        font-size: 1.75rem;
+    }
+
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Add loading states to buttons
+    $('.btn').on('click', function() {
+        const btn = $(this);
+        if (!btn.hasClass('btn-outline-info') && !btn.attr('target')) {
+            btn.prop('disabled', true);
+            const originalText = btn.html();
+            btn.html('<i class="fas fa-spinner fa-spin"></i> Loading...');
+
+            setTimeout(() => {
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }, 2000);
+        }
+    });
+
+    // Initialize tooltips for action buttons
+    $('[data-bs-toggle="tooltip"]').tooltip();
+
+    // Auto-refresh stats every 5 minutes
+    setInterval(function() {
+        $.get('{% url "accounts:dashboard" %}', function(data) {
+            // Update stats if needed (implement AJAX endpoint)
+            console.log('Stats refreshed');
+        });
+    }, 300000); // 5 minutes
+});
+</script>
+{% endblock %}

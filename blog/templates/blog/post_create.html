@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}Create New Post - Advanced Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-6 fw-bold mb-1">Create New Post</h1>
+                    <p class="text-muted mb-0">Share your thoughts with the world</p>
+                </div>
+                <a href="{% url 'accounts:profile' %}"
+                    class="btn btn-light text-muted border-0 shadow-sm rounded-pill px-3">
+                    <i class="fas fa-arrow-left me-2"></i> Back
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
+                            <i class="fas fa-pen-nib fa-lg"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold">Post Details</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" enctype="multipart/form-data" id="postForm">
+                        {% csrf_token %}
+                        {% load crispy_forms_tags %}
+
+                        <div class="mb-4">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                {{ form.category|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                {{ form.status|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.excerpt|as_crispy_field }}
+                            <div class="form-text text-end" id="excerpt-count"></div>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded-3 border border-dashed">
+                            <h6 class="fw-bold mb-3"><i class="fas fa-image me-2"></i>Featured Image</h6>
+                            {{ form.featured_image|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.content|as_crispy_field }}
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="alert alert-light border">
+                                <i class="fas fa-tags me-2 text-primary"></i>
+                                {{ form.tags|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <div class="mb-5">
+                            <div class="form-check form-switch p-3 bg-light rounded-3">
+                                {{ form.featured }}
+                                <label class="form-check-label ms-2 fw-bold" for="{{ form.featured.id_for_label }}">
+                                    Feature this post on homepage?
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <button type="button" class="btn btn-light text-dark fw-bold rounded-pill px-4"
+                                onclick="previewPost()">
+                                <i class="fas fa-eye me-2"></i> Preview
+                            </button>
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="action" value="save_draft"
+                                    class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+                                    <i class="fas fa-save me-2"></i> Save Draft
+                                </button>
+                                <button type="submit" name="action" value="publish"
+                                    class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                                    <i class="fas fa-paper-plane me-2"></i> Publish
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Writing Assistant -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4 mt-2 mt-lg-0 sticky-top" style="top: 100px; z-index: 1;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-magic text-warning me-2"></i>Writing Assistant</h5>
+
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3">Key Elements</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success me-3"></i>
+                                <span class="text-dark">Compelling Headline</span>
+                            </li>
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success me-3"></i>
+                                <span class="text-dark">Clear Subheadings</span>
+                            </li>
+                            <li class="mb-2 d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success me-3"></i>
+                                <span class="text-dark">Engaging Introduction</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3">SEO Tips</h6>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 75%"></div>
+                        </div>
+                        <small class="text-muted d-block mb-2">SEO Score: Good</small>
+                        <p class="small text-muted mb-0">Don't forget to add a meta description in the excerpt field.
+                        </p>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 text-center">
+                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                        <h6 class="mb-1 fw-bold">Auto-save Active</h6>
+                        <small class="text-muted" id="autosave-status">Map drafts saved locally</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Post Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-5">
+                <div id="preview-content">
+                    <!-- Preview content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        // Auto-save functionality
+        let autoSaveTimer;
+
+        function autoSave() {
+            const formData = new FormData($('#postForm')[0]);
+            formData.append('auto_save', 'true');
+
+            $.ajax({
+                url: '',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    $('#autosave-status').text('Draft auto-saved at ' + new Date().toLocaleTimeString());
+                }
+            });
+        }
+
+        // Trigger auto-save on content change
+        $('#postForm input, #postForm textarea, #postForm select').on('input change', function () {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(autoSave, 5000); // Auto-save after 5 seconds of inactivity
+        });
+
+        // Handle form submission based on button clicked
+        $('#postForm button[type="submit"]').on('click', function () {
+            const action = $(this).attr('name');
+            if (action === 'save_draft') {
+                $('#id_status').val('draft');
+            } else if (action === 'publish') {
+                $('#id_status').val('published');
+            }
+        });
+
+        // Character count for excerpt
+        $('#id_excerpt').on('input', function () {
+            const maxLength = 300;
+            const currentLength = $(this).val().length;
+            const remaining = maxLength - currentLength;
+
+            if (!$('#excerpt-count').length) {
+                $(this).after('<div id="excerpt-count" class="form-text"></div>');
+            }
+
+            $('#excerpt-count').text(remaining + ' characters remaining')
+                .removeClass('text-danger text-warning')
+                .addClass(remaining < 50 ? 'text-danger' : remaining < 100 ? 'text-warning' : '');
+        });
+    });
+
+    function previewPost() {
+        const title = $('#id_title').val();
+        const excerpt = $('#id_excerpt').val();
+        const content = CKEDITOR.instances.id_content ? CKEDITOR.instances.id_content.getData() : $('#id_content').val();
+
+        const previewHtml = `
+        <article>
+            <h1>${title || 'Untitled Post'}</h1>
+            <div class="text-muted mb-3">
+                <small>Preview • ${new Date().toLocaleDateString()}</small>
+            </div>
+            ${excerpt ? '<p class="lead">' + excerpt + '</p>' : ''}
+            <div class="post-content">${content || '<p class="text-muted">No content yet...</p>'}</div>
+        </article>
+    `;
+
+        $('#preview-content').html(previewHtml);
+        new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+</script>
+{% endblock %}

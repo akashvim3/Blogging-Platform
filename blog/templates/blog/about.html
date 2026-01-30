@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Advanced Blog{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-4">About AdvancedBlog</h1>
+            <p class="lead">We're passionate about creating a platform where ideas flourish, stories inspire, and knowledge spreads.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <img src="https://via.placeholder.com/800x400/3498db/ffffff?text=Our+Story" class="card-img-top" alt="Our Story">
+                <div class="card-body">
+                    <h2 class="card-title">Our Story</h2>
+                    <p class="card-text">Founded in 2025, AdvancedBlog was born from a simple idea: everyone has a story worth telling. We believe that through sharing our experiences, insights, and knowledge, we can build a more connected and informed world.</p>
+
+                    <p class="card-text">Our platform combines cutting-edge technology with intuitive design to provide writers and readers with the best possible experience. Whether you're a seasoned blogger or just starting your writing journey, AdvancedBlog offers the tools and community you need to succeed.</p>
+
+                    <h3 class="mt-4">Our Mission</h3>
+                    <p class="card-text">To democratize content creation and foster meaningful connections through the power of storytelling. We're committed to providing a safe, inclusive, and inspiring environment where diverse voices can be heard and celebrated.</p>
+
+                    <h3 class="mt-4">What We Offer</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Advanced rich text editor with media support</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Responsive design that works on all devices</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> SEO optimization tools</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Community features and engagement tools</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Analytics and insights</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Email newsletter integration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Stats Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Platform Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h3 class="text-primary">1000+</h3>
+                            <small class="text-muted">Published Posts</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h3 class="text-success">500+</h3>
+                            <small class="text-muted">Active Writers</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-info">50K+</h3>
+                            <small class="text-muted">Monthly Readers</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-warning">25+</h3>
+                            <small class="text-muted">Categories</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Our Team</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <img src="https://via.placeholder.com/80x80/e74c3c/ffffff?text=CEO" class="rounded-circle mb-2" alt="CEO">
+                        <h6>John Doe</h6>
+                        <small class="text-muted">Founder & CEO</small>
+                    </div>
+                    <div class="text-center mb-4">
+                        <img src="https://via.placeholder.com/80x80/27ae60/ffffff?text=CTO" class="rounded-circle mb-2" alt="CTO">
+                        <h6>Jane Smith</h6>
+                        <small class="text-muted">Chief Technology Officer</small>
+                    </div>
+                    <div class="text-center">
+                        <img src="https://via.placeholder.com/80x80/f39c12/ffffff?text=ED" class="rounded-circle mb-2" alt="Editor">
+                        <h6>Mike Johnson</h6>
+                        <small class="text-muted">Editor-in-Chief</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5>Get in Touch</h5>
+                    <p class="text-muted">Have questions or suggestions? We'd love to hear from you!</p>
+                    <a href="{% url 'blog:contact' %}" class="btn btn-primary">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
